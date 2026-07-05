@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col justify-between text-stone-700 font-sans">
+    <div className="min-h-screen flex flex-col justify-between text-stone-700 font-sans">
       {/* Hero Central */}
       <main className="max-w-3xl mx-auto px-6 text-center py-20 my-auto flex flex-col items-center">
         <span className="text-xs font-semibold tracking-widest text-emerald-700 uppercase bg-emerald-50 px-3 py-1 rounded-full mb-6">

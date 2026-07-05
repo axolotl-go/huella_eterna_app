@@ -1,61 +1,90 @@
 import Auth from "@/lib/auth";
-import { PawPrint } from "lucide-react";
+import { Menu, PawPrint, X } from "lucide-react";
 import Link from "next/link";
+import MobileNav from "./mobile-navbar";
+
+const Links = {
+  public: [
+    { href: "/", label: "Inicio" },
+    { href: "/login", label: "Iniciar sesión" },
+    { href: "/signup", label: "Crear Cuenta" },
+  ],
+  private: [
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/ordenes", label: "Órdenes" },
+    { href: "/servicios", label: "Servicios" },
+  ],
+  auth: [
+    { href: "/admin", label: "Dashboard" },
+    { href: "/admin/clientes", label: "Clientes" },
+    { href: "/admin/mascotas", label: "Mascotas" },
+    { href: "/admin/ordenes", label: "Órdenes" },
+    { href: "/admin/servicios", label: "Servicios" },
+  ],
+};
 
 const Navbar = async () => {
   const { isAuthenticated, role } = await Auth();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full mx-auto px-6 py-6 flex justify-between items-center bg-stone-50/80 backdrop-blur-md">
-      <Link
-        href="/"
-        className="flex items-center gap-2 font-semibold text-emerald-800 tracking-wide text-lg"
-      >
-        <PawPrint />
-        <span>Funeraria Huella Eterna</span>
-      </Link>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-stone-100 bg-white/75 backdrop-blur-md transition-all duration-300">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="flex flex-col min-w-0">
+            <span className="font-semibold text-sm sm:text-base tracking-tight text-stone-900 leading-none mb-1">
+              Funeraria Huella Eterna
+            </span>
+            <span className="text-xxs sm:text-xs text-stone-500 font-medium tracking-wide block">
+              Siempre contigo
+            </span>
+          </div>
+        </Link>
 
-      {isAuthenticated ? (
-        <nav className="flex gap-6 text-sm font-medium items-center">
-          {role === "admin" && (
-            <Link
-              href="/admin"
-              className="text-stone-600 hover:text-emerald-700 transition-colors"
-            >
-              Panel Admin
-            </Link>
+        {/* PC Nav */}
+        <nav className="hidden items-center gap-1 lg:flex">
+          {isAuthenticated ? (
+            <div className="flex items-center gap-1 border-r border-stone-200 pr-3 mr-2">
+              {role !== "admin"
+                ? Links.private.map((i) => (
+                    <Link
+                      key={i.href}
+                      href={i.href}
+                      className="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 transition-all hover:bg-stone-50 hover:text-stone-900"
+                    >
+                      {i.label}
+                    </Link>
+                  ))
+                : Links.auth.map((i) => (
+                    <Link
+                      key={i.href}
+                      href={i.href}
+                      className="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 transition-all hover:bg-stone-50 hover:text-stone-900"
+                    >
+                      {i.label}
+                    </Link>
+                  ))}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/login"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-stone-600 transition-all hover:bg-stone-50 hover:text-stone-900"
+              >
+                Iniciar sesión
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-emerald-600/10 transition-all hover:bg-emerald-700 active:scale-95"
+              >
+                Registrarse
+              </Link>
+            </div>
           )}
-
-          <Link
-            href="/dashboard"
-            className="bg-emerald-700 text-stone-50 px-4 py-2 rounded-md hover:bg-emerald-800 transition-colors shadow-sm"
-          >
-            Ir al Dashboard
-          </Link>
-
-          <Link
-            href="/dashboard"
-            className="bg-emerald-700 text-stone-50 px-4 py-2 rounded-md hover:bg-emerald-800 transition-colors shadow-sm"
-          >
-            Ir al Dashboard
-          </Link>
         </nav>
-      ) : (
-        <nav className="flex gap-6 text-sm font-medium">
-          <Link
-            href="/login"
-            className="hover:text-emerald-700 transition-colors pt-2"
-          >
-            Iniciar Sesión
-          </Link>
-          <Link
-            href="/signup"
-            className="bg-emerald-700 text-stone-50 px-4 py-2 rounded-md hover:bg-emerald-800 transition-colors shadow-sm"
-          >
-            Registrarse
-          </Link>
-        </nav>
-      )}
+
+        {/* mobile Nav */}
+        <MobileNav isAuthenticated={isAuthenticated} role={role} />
+      </div>
     </header>
   );
 };

@@ -1,7 +1,17 @@
-import { PlusCircle } from "lucide-react";
+"use client";
+import { PawPrint, PlusCircle } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 
 const Page = () => {
+  // useEffect(() => {
+  //   const getServices = async () => {
+
+  //   };
+
+  //   getServices();
+  // }, []);
+
   return (
     <>
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -24,6 +34,11 @@ const Page = () => {
           <PlusCircle className="w-4 h-4" />
           Nueva Solicitud
         </Link>
+      </div>
+      {/* Content */}
+      <div className="h-lvh w-full flex flex-col font-black justify-center content-center items-center">
+        <PawPrint />
+        Huella eterna
       </div>
     </>
   );

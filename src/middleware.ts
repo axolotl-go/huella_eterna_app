@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { JWTVerify } from "./api/auth.route";
 
-const PRIVATE_ROUTES = ["/dashboard", "/solicitar", "/admin"];
+const PRIVATE_ROUTES = ["/dashboard", "/solicitar", "/admin", "/order"];
 const AUTH_ROUTES = ["/login", "/signup"];
 
 export async function middleware(req: NextRequest) {
@@ -59,5 +59,6 @@ export const config = {
     "/admin/:path*",
     "/login",
     "/signup",
+    "/order",
   ],
 };
