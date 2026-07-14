@@ -13,7 +13,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="h-full">
+    <html lang="es">
       <body className={`min-h-full flex flex-col bg-background`}>
         <main>{children}</main>
       </body>

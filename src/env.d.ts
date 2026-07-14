@@ -9,12 +9,6 @@ type User = {
 
 export interface FormData {
   token: string;
-  owner: {
-    fullName: string;
-    phone: string;
-    email: string;
-    address: string;
-  };
   pet: {
     name: string;
     species: string;

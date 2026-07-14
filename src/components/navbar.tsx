@@ -2,26 +2,7 @@ import Auth from "@/lib/auth";
 import { Menu, PawPrint, X } from "lucide-react";
 import Link from "next/link";
 import MobileNav from "./mobile-navbar";
-
-const Links = {
-  public: [
-    { href: "/", label: "Inicio" },
-    { href: "/login", label: "Iniciar sesión" },
-    { href: "/signup", label: "Crear Cuenta" },
-  ],
-  private: [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/ordenes", label: "Órdenes" },
-    { href: "/servicios", label: "Servicios" },
-  ],
-  auth: [
-    { href: "/admin", label: "Dashboard" },
-    { href: "/admin/clientes", label: "Clientes" },
-    { href: "/admin/mascotas", label: "Mascotas" },
-    { href: "/admin/ordenes", label: "Órdenes" },
-    { href: "/admin/servicios", label: "Servicios" },
-  ],
-};
+import { Links } from "@/app/data/nav";
 
 const Navbar = async () => {
   const { isAuthenticated, role } = await Auth();

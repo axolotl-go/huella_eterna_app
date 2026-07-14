@@ -18,7 +18,7 @@ const steps = [
 
 export interface FormData {
   owner: {
-    fullName: string;
+    name: string;
     phone: string;
     email: string;
     address: string;
@@ -36,6 +36,7 @@ export interface FormData {
   };
   service: {
     serviceId: number | null;
+    PickupRequired: boolean;
 
     name: string;
     price: number | null;
@@ -45,7 +46,7 @@ export interface FormData {
 
 const initialForm: FormData = {
   owner: {
-    fullName: "",
+    name: "",
     phone: "",
     email: "",
     address: "",
@@ -63,12 +64,12 @@ const initialForm: FormData = {
   },
   service: {
     serviceId: null,
+    PickupRequired: false,
     name: "",
     price: null,
     description: "",
   },
 };
-
 const Page = () => {
   useEffect(() => {
     async function checkAuth() {
@@ -86,7 +87,7 @@ const Page = () => {
   const nextStep = () => {
     if (step === 1) {
       if (
-        form.owner.fullName.trim() === "" ||
+        form.owner.name.trim() === "" ||
         form.owner.phone.trim() === "" ||
         form.owner.email.trim() === "" ||
         form.owner.address.trim() === ""
@@ -103,6 +104,7 @@ const Page = () => {
         form.pet.breed.trim() === "" ||
         form.pet.sex.trim() === "" ||
         form.pet.age === null ||
+        form.pet.age < 0 ||
         form.pet.weight === null ||
         form.pet.color.trim() === "" ||
         form.pet.diet.trim() === "" ||

@@ -1,3 +1,4 @@
+import { User } from "@/env";
 import { create } from "zustand";
 
 type UserStore = {

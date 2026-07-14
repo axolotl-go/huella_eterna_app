@@ -1,3 +1,4 @@
+import { User } from "@/env";
 import { Fetcher } from ".";
 
 // interface Data {

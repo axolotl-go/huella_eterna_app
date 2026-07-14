@@ -50,7 +50,7 @@ const Four = ({ form }: Props) => {
                 Nombre Completo
               </span>
               <p className="mt-1 font-medium text-slate-800">
-                {form.owner.fullName || "—"}
+                {form.owner.name || "—"}
               </p>
             </div>
             <div className="flex items-start gap-2">

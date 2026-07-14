@@ -1,5 +1,6 @@
 "use client";
 
+import { Links } from "@/app/data/nav";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -7,26 +8,6 @@ import { useState, useEffect } from "react";
 type Auth = {
   isAuthenticated: boolean;
   role: string | null;
-};
-
-const Links = {
-  public: [
-    { href: "/", label: "Inicio" },
-    { href: "/login", label: "Iniciar sesión" },
-    { href: "/signup", label: "Crear Cuenta" },
-  ],
-  private: [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/ordenes", label: "Órdenes" },
-    { href: "/servicios", label: "Servicios" },
-  ],
-  auth: [
-    { href: "/admin", label: "Dashboard" },
-    { href: "/admin/clientes", label: "Clientes" },
-    { href: "/admin/mascotas", label: "Mascotas" },
-    { href: "/admin/ordenes", label: "Órdenes" },
-    { href: "/admin/servicios", label: "Servicios" },
-  ],
 };
 
 const MobileNav = ({ isAuthenticated, role }: Auth) => {
