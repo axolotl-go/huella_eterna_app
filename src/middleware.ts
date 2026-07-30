@@ -34,7 +34,7 @@ export async function middleware(req: NextRequest) {
 
     if (data?.authenticated === true) {
       if (isAuth) {
-        return NextResponse.redirect(new URL("/dashboard", req.url));
+        return NextResponse.redirect(new URL("/admin", req.url));
       }
 
       return NextResponse.next();

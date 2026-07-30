@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 
 const CardData = [
   {
-    href: "/admin/clientes",
+    href: "/admin/usuarios",
     label: "Clientes",
     icon: Users,
     description: "Gestiona la información de tus clientes.",

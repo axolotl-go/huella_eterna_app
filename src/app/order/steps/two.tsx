@@ -81,8 +81,8 @@ const Two = ({ form, setForm }: Props) => {
             className="w-full px-4 py-2 border border-green-300 rounded-md bg-white text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             <option value="">Selecciona</option>
-            <option value="Macho">Macho</option>
-            <option value="Hembra">Hembra</option>
+            <option value="macho">Macho</option>
+            <option value="hembra">Hembra</option>
           </select>
         </div>
 
@@ -147,8 +147,8 @@ const Two = ({ form, setForm }: Props) => {
         </label>
         <input
           type="date"
-          value={form.pet.diet}
-          onChange={(e) => updatePet("diet", e.target.value)}
+          value={form.pet.death_date}
+          onChange={(e) => updatePet("death_date", e.target.value)}
           className="w-full px-4 py-2 border border-green-300 rounded-md bg-white text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500"
         />
       </div>

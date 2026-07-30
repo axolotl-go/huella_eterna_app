@@ -1,4 +1,8 @@
-import React from "react";
+"use client";
+import { OrderUserResponse, ViewProfile } from "@/api/orden.route";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
 
 // Interfaces para tipado estricto
 interface StatProps {
@@ -8,7 +12,7 @@ interface StatProps {
 
 interface InfoProps {
   title: string;
-  value: string;
+  value?: string;
 }
 
 interface ActionButtonProps {
@@ -16,12 +20,33 @@ interface ActionButtonProps {
 }
 
 interface PetProps {
-  name: string;
+  folio: string;
+  pet_name: string;
   species: string;
-  breed: string;
+  death_date: string | null;
+  creation_date: string;
 }
 
 export default function ProfilePage() {
+  const params = useParams();
+  const userId = typeof params?.id === "string" ? Number(params.id) : undefined;
+
+  const [data, setData] = useState<OrderUserResponse>();
+
+  useEffect(() => {
+    async function Load() {
+      try {
+        if (typeof userId !== "number" || Number.isNaN(userId)) return;
+        const res = await ViewProfile(userId);
+        setData(res);
+      } catch {
+        return <div>No hay aqui nada</div>;
+      }
+    }
+
+    Load();
+  }, [userId]);
+
   return (
     <main className="min-h-screen p-4 md:p-8 antialiased text-gray-900">
       <div className="mx-auto max-w-6xl space-y-8">
@@ -41,10 +66,10 @@ export default function ProfilePage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <div>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-950">
-                  Javier Hernández
+                  {data?.name}
                 </h2>
                 <p className="mt-1 text-sm font-medium text-emerald-700">
-                  Cliente desde Julio 2026
+                  Cliente desde {data?.creation_date}
                 </p>
                 <button className="mt-4 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/10 transition-all hover:bg-emerald-700 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]">
                   Editar Perfil
@@ -54,7 +79,6 @@ export default function ProfilePage() {
 
             {/* Grid de Estadísticas */}
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2 lg:w-80">
-              <Stat value="3" title="Mascotas" />
               <Stat value="12" title="Órdenes" />
               <Stat value="1" title="Pendientes" />
               <Stat value="11" title="Finalizadas" />
@@ -70,10 +94,10 @@ export default function ProfilePage() {
               Información Personal
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Info title="Nombre Completo" value="Javier Hernández" />
-              <Info title="Correo Electrónico" value="javier@email.com" />
-              <Info title="Teléfono" value="+52 871 000 0000" />
-              <Info title="Dirección" value="Torreón, Coahuila" />
+              <Info title="Nombre Completo" value={data?.name} />
+              <Info title="Correo Electrónico" value={data?.email} />
+              <Info title="Teléfono" value={data?.phone} />
+              <Info title="Dirección" value={data?.address} />
             </div>
           </section>
 
@@ -85,8 +109,6 @@ export default function ProfilePage() {
               </h3>
               <div className="space-y-3">
                 <ActionButton text="Cambiar contraseña" />
-                <ActionButton text="Mis mascotas" />
-                <ActionButton text="Historial de órdenes" />
               </div>
             </div>
 
@@ -104,9 +126,16 @@ export default function ProfilePage() {
             </h3>
           </div>
           <div className="divide-y divide-gray-100">
-            <Pet name="Max" species="Perro" breed="Labrador" />
-            <Pet name="Luna" species="Gato" breed="Siamés" />
-            <Pet name="Rocky" species="Conejo" breed="Holandés" />
+            {data?.orders.map((item, index) => (
+              <Pet
+                key={index}
+                folio={item.folio}
+                creation_date={item.creation_date}
+                pet_name={item.pet_name}
+                species={item.species}
+                death_date={item.death_date}
+              />
+            ))}
           </div>
         </section>
       </div>
@@ -148,23 +177,43 @@ function ActionButton({ text }: ActionButtonProps) {
     </button>
   );
 }
-
-function Pet({ name, species, breed }: PetProps) {
+function Pet({
+  pet_name,
+  species,
+  death_date,
+  folio,
+  creation_date,
+}: PetProps) {
   return (
     <div className="flex items-center justify-between p-6 transition-all hover:bg-slate-50/80">
-      <div className="flex items-center gap-4">
-        {/* Icon/Avatar para la mascota opcional */}
+      <div className="flex flex-col gap-1">
+        <h4 className="font-bold text-gray-950">{pet_name}</h4>
 
-        <div>
-          <h4 className="font-bold text-gray-950">{name}</h4>
-          <p className="text-sm font-medium text-gray-500">
-            {species} <span className="text-gray-300 mx-1">•</span> {breed}
-          </p>
-        </div>
+        <p className="text-sm text-gray-600">
+          <span className="font-medium">Fecha de Creacion:</span>{" "}
+          {creation_date ?? "No registrada"}
+        </p>
+
+        <p className="text-sm text-gray-600">
+          <span className="font-medium">Folio:</span> {folio}
+        </p>
+
+        <p className="text-sm text-gray-600">
+          <span className="font-medium">Especie:</span> {species}
+        </p>
+
+        <p className="text-sm text-gray-600">
+          <span className="font-medium">Fecha de fallecimiento:</span>{" "}
+          {death_date ?? "No registrada"}
+        </p>
       </div>
-      <button className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-gray-700 transition-all hover:bg-emerald-600 hover:text-white active:scale-[0.95]">
-        Ver Ficha
-      </button>
+
+      <Link
+        href={`/admin/ordenes/${folio}`}
+        className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-gray-700 transition-all hover:bg-emerald-600 hover:text-white active:scale-[0.95]"
+      >
+        Ver ficha
+      </Link>
     </div>
   );
 }

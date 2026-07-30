@@ -11,7 +11,7 @@ interface VerifyResponse {
 }
 
 export const JWTVerify = (token: string): Promise<VerifyResponse> =>
-  Fetcher<VerifyResponse>("/api/jwtVerify", {
+  Fetcher<VerifyResponse>("/api/me", {
     headers: {
       Cookie: `token=${token}`,
     },

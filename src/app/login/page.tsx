@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Eye, EyeOff, Loader2, PawPrint } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Loader2,
+  PawPrint,
+  TriangleAlert,
+} from "lucide-react";
 import { Login } from "@/api/user.login";
 import { useRouter } from "next/navigation";
 
@@ -41,7 +48,7 @@ export default function Page() {
         router.push("/dashboard");
       }, 3000); // time to refresh app
     } catch {
-      setError("Eror.");
+      setError("Error");
     } finally {
       SetisLoading(false);
     }
@@ -128,7 +135,7 @@ export default function Page() {
 
             {error && (
               <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5">
-                <span className="text-xs text-red-500">⚠</span>
+                <TriangleAlert className="text-xs text-red-500" />
                 <p className="text-xs text-red-600">{error}</p>
               </div>
             )}

@@ -8,6 +8,7 @@ import Three from "./steps/three";
 import Link from "next/link";
 import Four from "./steps/four";
 import Auth from "@/lib/auth";
+import { CreateOrder, OrderSend } from "@/api/orden.route";
 
 const steps = [
   { number: 1, title: "Datos del dueño", step: One, icon: User },
@@ -31,7 +32,7 @@ export interface FormData {
     age: number | null;
     weight: number;
     color: string;
-    diet: string;
+    death_date: string;
     observation: string;
   };
   service: {
@@ -59,7 +60,7 @@ const initialForm: FormData = {
     age: null,
     weight: 0,
     color: "",
-    diet: "",
+    death_date: "",
     observation: "",
   },
   service: {
@@ -102,12 +103,12 @@ const Page = () => {
         form.pet.name.trim() === "" ||
         form.pet.species.trim() === "" ||
         form.pet.breed.trim() === "" ||
+        form.pet.weight === null ||
         form.pet.sex.trim() === "" ||
         form.pet.age === null ||
         form.pet.age < 0 ||
-        form.pet.weight === null ||
         form.pet.color.trim() === "" ||
-        form.pet.diet.trim() === "" ||
+        form.pet.death_date.trim() === "" || // Fecha de fallecimiento
         form.pet.observation.trim() === ""
       ) {
         setError("Porfavor Rellena toda la informacion.");
@@ -134,16 +135,31 @@ const Page = () => {
 
   const CurrentStep = steps[step - 1].step;
 
-  const SumbitOrder = () => {
-    if (step < steps.length) {
-      console.log(form);
-      nextStep();
+  const SumbitOrder = async () => {
+    // if (loading) return;
 
+    if (step < steps.length) {
+      nextStep();
       return;
-    } else {
-      console.log("enviado");
-      console.log(form);
     }
+
+    try {
+      // setLoading(true);
+
+      await CreateOrder({
+        Pet: {
+          ...form.pet,
+          death_date: new Date(form.pet.death_date).toISOString(),
+        },
+        service_type_id: form.service.serviceId!,
+        pickup_required: true,
+      });
+    } catch {
+      console.log("Error");
+    }
+    // finally {
+    //   setLoading(false);
+    // }
   };
 
   return (

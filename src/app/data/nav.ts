@@ -6,14 +6,14 @@ export const Links = {
   ],
   private: [
     { href: "/dashboard", label: "Dashboard" },
-    { href: "/ordenes", label: "Órdenes" },
-    { href: "/servicios", label: "Servicios" },
+    { href: "/misOrdenes", label: "Mis Órdenes" },
+    // { href: "/servicios", label: "Servicios" },
     { href: "/profile", label: "Perfil" },
   ],
   auth: [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/usuarios", label: "Clientes" },
-    { href: "/admin/mascotas", label: "Mascotas" },
+    // { href: "/admin/mascotas", label: "Mascotas" },
     { href: "/admin/ordenes", label: "Órdenes" },
     { href: "/admin/servicios", label: "Servicios" },
     { href: "/profile", label: "Perfil" },

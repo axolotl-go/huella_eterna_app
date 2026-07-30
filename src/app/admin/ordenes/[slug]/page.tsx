@@ -17,7 +17,6 @@ import { FolioOrder, Order } from "@/api/orden.route";
 import { useParams } from "next/navigation";
 
 export default function Page() {
-  // Datos de ejemplo
   const params = useParams<{ slug: string }>();
 
   const [data, setData] = useState<Order>();

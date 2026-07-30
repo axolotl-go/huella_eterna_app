@@ -80,12 +80,12 @@ const Page = () => {
         </Link>
 
         <Link
-          href="/orders"
+          href="/misOrdenes"
           className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-primary hover:shadow-md"
         >
           <FileText className="mb-4 h-10 w-10 text-primary" />
 
-          <h2 className="font-semibold text-neutral-900">Mis solicitudes</h2>
+          <h2 className="font-semibold text-neutral-900">Mis Órdenes</h2>
 
           <p className="mt-2 text-sm text-neutral-500">
             Consulta el historial y estado de cada solicitud.

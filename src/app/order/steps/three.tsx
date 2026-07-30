@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FormData } from "../page";
-
-type Service = {
-  id: number;
-  name: string;
-  price: number;
-  description: string;
-};
+import { GetServices, Service } from "@/api/services.route";
 
 interface Props {
   form: FormData;
@@ -20,21 +14,19 @@ const Three = ({ form, setForm }: Props) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const getServices = async () => {
+    async function Load() {
       try {
-        const res = await fetch("http://localhost:8080/api/service_type");
-        const data = (await res.json()) as Service[];
-
-        setServices(Array.isArray(data) ? data : []);
+        const res = await GetServices();
+        setServices(res);
       } catch (error) {
         console.error("Error al obtener los servicios:", error);
         setServices([]);
       } finally {
         setLoading(false);
       }
-    };
+    }
 
-    getServices();
+    Load();
   }, []);
 
   const selected = services.find(

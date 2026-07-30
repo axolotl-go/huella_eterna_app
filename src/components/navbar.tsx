@@ -3,10 +3,10 @@ import { Menu, PawPrint, X } from "lucide-react";
 import Link from "next/link";
 import MobileNav from "./mobile-navbar";
 import { Links } from "@/app/data/nav";
+import LogOut from "./logout";
 
 const Navbar = async () => {
   const { isAuthenticated, role } = await Auth();
-
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-stone-100 bg-white/75 backdrop-blur-md transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -44,6 +44,8 @@ const Navbar = async () => {
                       {i.label}
                     </Link>
                   ))}
+
+              <LogOut />
             </div>
           ) : (
             <div className="flex items-center gap-2">

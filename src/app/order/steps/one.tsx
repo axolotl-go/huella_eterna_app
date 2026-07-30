@@ -104,29 +104,6 @@ const One = ({ form, setForm }: Props) => {
           placeholder="Calle, número, ciudad"
           className="w-full rounded-md border border-green-300 bg-white px-4 py-2 text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500"
         />
-
-        <label className="flex items-center gap-3 rounded-md border border-green-200 bg-green-50 p-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.service.PickupRequired}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                pickup: e.target.checked,
-              }))
-            }
-            className="h-4 w-4 accent-green-600"
-          />
-
-          <div>
-            <p className="text-sm font-medium text-green-900">
-              Recoger a mi mascota en casa
-            </p>
-            <p className="text-xs text-green-700">
-              Servicio con costo adicional.
-            </p>
-          </div>
-        </label>
       </div>
     </form>
   );

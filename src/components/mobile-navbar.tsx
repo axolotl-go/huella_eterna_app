@@ -4,6 +4,7 @@ import { Links } from "@/app/data/nav";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import LogoutButton from "./logout";
 
 type Auth = {
   isAuthenticated: boolean;
@@ -61,29 +62,31 @@ const MobileNav = ({ isAuthenticated, role }: Auth) => {
         <div className="mt-6 flex-1 flex flex-col justify-between">
           <nav className="space-y-1.5">
             {isAuthenticated ? (
-              role !== "admin" ? (
-                Links.private.map((i) => (
-                  <Link
-                    key={i.href}
-                    href={i.href}
-                    onClick={closeMenu} // 🟢 Cierra el menú al hacer clic en un enlace
-                    className="block rounded-xl px-4 py-3 text-base font-medium text-stone-600 transition-all hover:bg-emerald-50 hover:text-emerald-700"
-                  >
-                    {i.label}
-                  </Link>
-                ))
-              ) : (
-                Links.auth.map((i) => (
-                  <Link
-                    key={i.href}
-                    href={i.href}
-                    onClick={closeMenu}
-                    className="block rounded-xl px-4 py-3 text-base font-medium text-stone-600 transition-all hover:bg-stone-50 hover:text-stone-900"
-                  >
-                    {i.label}
-                  </Link>
-                ))
-              )
+              <>
+                {role !== "admin"
+                  ? Links.private.map((i) => (
+                      <Link
+                        key={i.href}
+                        href={i.href}
+                        onClick={closeMenu} // Cierra el menú al hacer clic en un enlace
+                        className="block rounded-xl px-4 py-3 text-base font-medium text-stone-600 transition-all hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        {i.label}
+                      </Link>
+                    ))
+                  : Links.auth.map((i) => (
+                      <Link
+                        key={i.href}
+                        href={i.href}
+                        onClick={closeMenu}
+                        className="block rounded-xl px-4 py-3 text-base font-medium text-stone-600 transition-all hover:bg-stone-50 hover:text-stone-900"
+                      >
+                        {i.label}
+                      </Link>
+                    ))}
+
+                <LogoutButton />
+              </>
             ) : (
               <div className="flex flex-col gap-3 pt-2">
                 <Link

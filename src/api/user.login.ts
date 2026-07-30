@@ -24,3 +24,18 @@ export const SignUp = (data: {
   });
 
 export const GetDataForm = () => Fetcher("/api/form_register");
+
+export const Logout = () =>
+  Fetcher("/api/logout", {
+    method: "POST",
+  });
+
+export const EditUser = (data: {
+  name: string;
+  phone: string;
+  address: string;
+}) =>
+  Fetcher("/api/user", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
