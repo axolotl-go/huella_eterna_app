@@ -5,6 +5,12 @@ import { Fetcher } from ".";
 //   [key: string]: string | number | boolean;
 // }
 
+export interface UserPassword {
+  password: string;
+  current_password: string;
+  confirm_password: string;
+}
+
 export const Login = (data: { email: string; password: string }) =>
   Fetcher<User>("/api/login", {
     method: "POST",
@@ -37,5 +43,11 @@ export const EditUser = (data: {
 }) =>
   Fetcher("/api/user", {
     method: "PUT",
+    body: JSON.stringify(data),
+  });
+
+export const ChangePassword = async (data: UserPassword) =>
+  Fetcher("/api/password", {
+    method: "POST",
     body: JSON.stringify(data),
   });

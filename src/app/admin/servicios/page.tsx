@@ -1,6 +1,12 @@
 "use client";
 
-import { EditServices, GetServices, Service } from "@/api/services.route";
+import {
+  CreateService,
+  DeleteService,
+  EditServices,
+  GetServices,
+  Service,
+} from "@/api/services.route";
 import {
   FileText,
   Search,
@@ -9,27 +15,61 @@ import {
   Check,
   X,
   DollarSign,
-  Sparkles,
+  MinusCircle,
+  TriangleAlert,
 } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function Page() {
-  const [services, setServices] = useState<Service[]>([]);
+  const router = useRouter();
 
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    price: 0,
+  });
+
+  const [isDelete, setIsDelete] = useState(false);
+  const [isDeleteData, setIsDeleteData] = useState({
+    ID: 0,
+  });
+
+  const [globalError, setGlobalError] = useState("");
+
+  async function loadServices() {
+    setLoading(true);
+    try {
+      const res = await GetServices();
+      setServices(res || []);
+    } catch (err) {
+      setGlobalError("Error al cargar los servicios");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    async function Load() {
-      const res = await GetServices();
-      setServices(res);
-    }
+    const load = async () => {
+      setLoading(true);
 
-    Load();
+      try {
+        const res = await GetServices();
+        setServices(res || []);
+      } catch (err) {
+        setGlobalError("Error al cargar los servicios");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    load();
   }, []);
 
-  // Estado para la edición en línea
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<Omit<Service, "id">>({
     name: "",
@@ -37,7 +77,6 @@ export default function Page() {
     price: 0,
   });
 
-  // Formateador de moneda
   function formatCurrency(amount: number) {
     return new Intl.NumberFormat("es-MX", {
       style: "currency",
@@ -46,7 +85,6 @@ export default function Page() {
     }).format(amount);
   }
 
-  // Métricas calculadas
   const avgPrice = services.length
     ? services.reduce((acc, curr) => acc + (curr.price ?? 0), 0) /
       services.length
@@ -58,7 +96,6 @@ export default function Page() {
       (s.description?.toLowerCase().includes(search.toLowerCase()) ?? false),
   );
 
-  // Iniciar edición
   const handleStartEdit = (service: Service) => {
     setEditingId(service.id);
     setEditForm({
@@ -75,17 +112,63 @@ export default function Page() {
 
   // Guardar cambios
   const handleSaveEdit = async (id: number) => {
+    // Optimistic UI update
+    const previousServices = [...services];
     setServices((prev) =>
       prev.map((item) => (item.id === id ? { ...item, ...editForm } : item)),
     );
 
     try {
-      await EditServices(editingId || 0, editForm);
+      await EditServices(id, editForm);
+      setEditingId(null);
     } catch {
-      console.log("Error");
+      setServices(previousServices); // Revertir si falla
+      setGlobalError("Error al editar el servicio");
+    }
+  };
+
+  const Create = async () => {
+    if (
+      formData.name.trim() === "" ||
+      formData.description.trim() === "" ||
+      formData.price <= 0
+    ) {
+      setGlobalError("Por favor rellena toda la información");
+      return;
     }
 
-    setEditingId(null);
+    setGlobalError("");
+
+    try {
+      await CreateService(formData);
+      setIsOpen(false);
+      setFormData({ name: "", description: "", price: 0 });
+      await loadServices();
+    } catch {
+      setGlobalError("Error al generar el servicio");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (isDeleteData.ID <= 0) {
+      setGlobalError("Por favor indica el ID a eliminar");
+      return;
+    }
+
+    setGlobalError("");
+
+    try {
+      await DeleteService(isDeleteData.ID);
+      setIsDelete(false);
+      setIsDeleteData({ ID: 0 });
+      await loadServices();
+    } catch {
+      setGlobalError("Error al eliminar el servicio");
+    }
+  };
+
+  const HanldeRefresh = () => {
+    window.location.reload();
   };
 
   return (
@@ -104,13 +187,23 @@ export default function Page() {
           </p>
         </div>
 
-        <Link
-          href="/order"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90 shadow-sm"
-        >
-          <PlusCircle className="h-5 w-5" />
-          Nueva solicitud
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => setIsOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90 shadow-sm"
+          >
+            <PlusCircle className="h-5 w-5" />
+            Nuevo Servicio
+          </button>
+
+          <button
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 shadow-sm"
+            onClick={() => setIsDelete(true)}
+          >
+            <MinusCircle className="h-5 w-5" />
+            Eliminar Servicio
+          </button>
+        </div>
       </div>
 
       {/* Tarjetas de Métricas */}
@@ -146,37 +239,86 @@ export default function Page() {
             </div>
           </div>
         </div>
-
-        {/* <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-                Servicios Activos
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-blue-600">
-                {filteredServices.length}
-              </h2>
-            </div>
-            <div className="rounded-xl bg-blue-50 p-3">
-              <Sparkles className="h-6 w-6 text-blue-600" />
-            </div>
-          </div>
-        </div> */}
       </div>
 
       {/* Barra de Búsqueda */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-neutral-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre o descripción..."
-            className="w-full rounded-xl border border-neutral-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
-          />
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative w-full md:max-w-md">
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-neutral-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nombre o descripción..."
+              className="w-full rounded-xl border border-neutral-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => HanldeRefresh()}
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-white transition hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary/50"
+          >
+            Refresh
+          </button>
         </div>
       </div>
+
+      {globalError && (
+        <div className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          {globalError}
+        </div>
+      )}
+
+      {isDelete && (
+        <div className="rounded-2xl border border-red-100 bg-white p-4 shadow-sm">
+          <div className="flex items-start gap-4">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <TriangleAlert />
+            </div>
+
+            <div className="flex-1">
+              <p className="mb-1 text-sm font-medium text-neutral-700">
+                Eliminar Servicio
+              </p>
+              <p className="mb-3 text-xs text-neutral-500">
+                Introduce el ID del servicio que quieres eliminar. Esta acción
+                no se puede deshacer.
+              </p>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  className="w-40 rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-700 outline-none focus:border-red-400 focus:ring-1 focus:ring-red-100"
+                  placeholder="ID del servicio"
+                  value={isDeleteData.ID || ""}
+                  onChange={(e) =>
+                    setIsDeleteData(() => ({
+                      ID: Number(e.target.value),
+                    }))
+                  }
+                />
+
+                <button
+                  onClick={handleDelete}
+                  className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
+                >
+                  Eliminar
+                </button>
+
+                <button
+                  onClick={() => setIsDelete(false)}
+                  className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tabla de Servicios */}
       <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
@@ -203,6 +345,75 @@ export default function Page() {
                   </tr>
                 ))}
 
+              {/* Crear Nuevo Formulario en Fila */}
+              {!loading && isOpen && (
+                <tr className="transition hover:bg-neutral-50/80">
+                  <td className="px-6 py-4 text-neutral-400 font-medium">#</td>
+                  <td className="px-6 py-4">
+                    <input
+                      type="text"
+                      value={formData.name}
+                      className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          name: e.target.value,
+                        }))
+                      }
+                    />
+                  </td>
+                  <td className="px-6 py-4">
+                    <input
+                      type="text"
+                      value={formData.description}
+                      className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
+                    />
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="relative">
+                      <span className="absolute left-3 top-2 text-neutral-400">
+                        $
+                      </span>
+                      <input
+                        type="number"
+                        value={formData.price || ""}
+                        className="w-full rounded-lg border border-neutral-300 py-1.5 pl-7 pr-3 text-sm font-medium text-neutral-900 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            price: Number(e.target.value),
+                          }))
+                        }
+                      />
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        title="Guardar"
+                        className="rounded-lg bg-emerald-600 p-2 text-white transition hover:bg-emerald-700"
+                        onClick={Create}
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setIsOpen(false)}
+                        title="Cancelar"
+                        className="rounded-lg bg-neutral-200 p-2 text-neutral-600 transition hover:bg-neutral-300"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )}
+
               {/* Lista de Datos */}
               {!loading &&
                 filteredServices.map((service) => {
@@ -215,12 +426,10 @@ export default function Page() {
                         isEditing ? "bg-amber-50/40" : "hover:bg-neutral-50/80"
                       }`}
                     >
-                      {/* ID (No editable) */}
                       <td className="px-6 py-4 font-semibold text-neutral-500">
                         #{service.id}
                       </td>
 
-                      {/* Nombre */}
                       <td className="px-6 py-4">
                         {isEditing ? (
                           <input
@@ -238,7 +447,6 @@ export default function Page() {
                         )}
                       </td>
 
-                      {/* Descripción */}
                       <td className="px-6 py-4">
                         {isEditing ? (
                           <input
@@ -259,7 +467,6 @@ export default function Page() {
                         )}
                       </td>
 
-                      {/* Precio */}
                       <td className="px-6 py-4">
                         {isEditing ? (
                           <div className="relative">
@@ -285,7 +492,6 @@ export default function Page() {
                         )}
                       </td>
 
-                      {/* Acciones */}
                       <td className="px-6 py-4 text-right">
                         {isEditing ? (
                           <div className="flex items-center justify-end gap-2">

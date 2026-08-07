@@ -23,3 +23,16 @@ export const EditServices = (ID: number, data: EditService) =>
     },
     body: JSON.stringify(data),
   });
+
+export const CreateService = (data: EditService) => {
+  Fetcher("/api/service", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+};
+
+export const DeleteService = (ID: number) => {
+  Fetcher(`/api/service/${ID}`, {
+    method: "DELETE",
+  });
+};

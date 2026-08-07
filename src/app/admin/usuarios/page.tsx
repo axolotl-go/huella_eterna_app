@@ -62,7 +62,7 @@ export default function Page() {
         </div>
 
         <Link
-          href="/admin/users/new"
+          href="/admin/usuarios/crear"
           className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
         >
           <UserPlus className="h-4 w-4" />

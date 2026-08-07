@@ -1,3 +1,4 @@
+import { stringify } from "querystring";
 import { Fetcher } from ".";
 
 export interface Order {
@@ -59,6 +60,7 @@ export interface OrderUserResponse {
   email: string;
   name: string;
   phone: string;
+  role: string;
 
   orders: OrderProfile[];
 }
@@ -99,4 +101,13 @@ export const CreateOrder = async (data: OrderSend) =>
       "Content-Type": "application/json",
     },
     body: JSON.stringify(data),
+  });
+
+export const EditOrder = async (
+  folio: string,
+  { status }: { status: string },
+) =>
+  Fetcher(`/api/orders/${folio}`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
   });

@@ -8,7 +8,8 @@ import Three from "./steps/three";
 import Link from "next/link";
 import Four from "./steps/four";
 import Auth from "@/lib/auth";
-import { CreateOrder, OrderSend } from "@/api/orden.route";
+import { CreateOrder } from "@/api/orden.route";
+import { useRouter } from "next/navigation";
 
 const steps = [
   { number: 1, title: "Datos del dueño", step: One, icon: User },
@@ -38,7 +39,6 @@ export interface FormData {
   service: {
     serviceId: number | null;
     PickupRequired: boolean;
-
     name: string;
     price: number | null;
     description: string;
@@ -46,12 +46,7 @@ export interface FormData {
 }
 
 const initialForm: FormData = {
-  owner: {
-    name: "",
-    phone: "",
-    email: "",
-    address: "",
-  },
+  owner: { name: "", phone: "", email: "", address: "" },
   pet: {
     name: "",
     species: "",
@@ -65,25 +60,26 @@ const initialForm: FormData = {
   },
   service: {
     serviceId: null,
-    PickupRequired: false,
+    PickupRequired: true,
     name: "",
     price: null,
     description: "",
   },
 };
+
 const Page = () => {
+  const router = useRouter();
+  const [form, setForm] = useState<FormData>(initialForm);
+  const [step, setStep] = useState(1);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     async function checkAuth() {
       await Auth();
     }
     checkAuth();
   }, []);
-
-  const [form, setForm] = useState<FormData>(initialForm);
-
-  const [step, setStep] = useState(1);
-
-  const [error, setError] = useState("");
 
   const nextStep = () => {
     if (step === 1) {
@@ -108,7 +104,7 @@ const Page = () => {
         form.pet.age === null ||
         form.pet.age < 0 ||
         form.pet.color.trim() === "" ||
-        form.pet.death_date.trim() === "" || // Fecha de fallecimiento
+        form.pet.death_date.trim() === "" ||
         form.pet.observation.trim() === ""
       ) {
         setError("Porfavor Rellena toda la informacion.");
@@ -130,21 +126,20 @@ const Page = () => {
   };
 
   const prevStep = () => {
-    if (step > 1) setStep((s) => s - 1);
+    if (step > 1) {
+      setError("");
+      setStep((s) => s - 1);
+    }
   };
 
   const CurrentStep = steps[step - 1].step;
 
-  const SumbitOrder = async () => {
-    // if (loading) return;
-
-    if (step < steps.length) {
-      nextStep();
-      return;
-    }
+  const SubmitOrder = async () => {
+    if (loading) return;
 
     try {
-      // setLoading(true);
+      setLoading(true);
+      setError("");
 
       await CreateOrder({
         Pet: {
@@ -152,14 +147,17 @@ const Page = () => {
           death_date: new Date(form.pet.death_date).toISOString(),
         },
         service_type_id: form.service.serviceId!,
-        pickup_required: true,
+        pickup_required: form.service.PickupRequired,
       });
-    } catch {
-      console.log("Error");
+
+      // Redirección inmediata tras el éxito del API
+      router.push("/misOrdenes");
+    } catch (err) {
+      console.error(err);
+      setError("Hubo un error al procesar tu orden. Inténtalo de nuevo.");
+    } finally {
+      setLoading(false);
     }
-    // finally {
-    //   setLoading(false);
-    // }
   };
 
   return (
@@ -183,7 +181,11 @@ const Page = () => {
           {steps.map((s) => (
             <div
               key={s.number}
-              className={`flex-1 text-center py-2 rounded ${s.number === step ? "bg-emerald-100 text-emerald-700 font-medium" : "text-emerald-400"}`}
+              className={`flex-1 text-center py-2 rounded ${
+                s.number === step
+                  ? "bg-emerald-100 text-emerald-700 font-medium"
+                  : "text-emerald-400"
+              }`}
             >
               <s.icon className="mx-auto" />
               <div className="text-sm">{s.title}</div>
@@ -194,7 +196,7 @@ const Page = () => {
         <div className="mt-6">
           <CurrentStep form={form} setForm={setForm} />
 
-          {error == "" ? null : (
+          {error && (
             <div className="w-full bg-red-50 border border-red-200 rounded-lg p-4 mt-4 flex items-start gap-3">
               <Info className="text-red-800" />
               <div>
@@ -208,19 +210,29 @@ const Page = () => {
         <div className="mt-6 flex justify-between">
           <button
             onClick={prevStep}
-            className="px-4 py-2 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-            disabled={step === 1}
+            className="px-4 py-2 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+            disabled={step === 1 || loading}
           >
             Atrás
           </button>
 
           <div className="flex gap-2">
-            <button
-              onClick={step < steps.length - 1 ? nextStep : SumbitOrder}
-              className="px-4 py-2 rounded bg-emerald-600 text-white hover:bg-emerald-700"
-            >
-              {step < steps.length ? "Siguiente" : "Revisar"}
-            </button>
+            {step < steps.length ? (
+              <button
+                onClick={nextStep}
+                className="px-4 py-2 rounded bg-emerald-600 text-white hover:bg-emerald-700"
+              >
+                Siguiente
+              </button>
+            ) : (
+              <button
+                onClick={SubmitOrder}
+                disabled={loading}
+                className="px-4 py-2 rounded bg-emerald-700 text-white hover:bg-emerald-800 disabled:bg-emerald-400"
+              >
+                {loading ? "Procesando..." : "Confirmar y Enviar"}
+              </button>
+            )}
           </div>
         </div>
       </div>

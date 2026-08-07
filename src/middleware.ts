@@ -7,6 +7,7 @@ const PRIVATE_ROUTES = [
   "/admin",
   "/order",
   "/profile",
+  "/misOrdenes",
 ];
 const AUTH_ROUTES = ["/login", "/signup"];
 
@@ -63,9 +64,10 @@ export const config = {
     "/dashboard/:path*",
     "/solicitar/:path*",
     "/admin/:path*",
+    "/misOrdenes/:path*",
     "/login",
     "/signup",
-    "/order",
+    "/order/:path*",
     "/profile",
   ],
 };

@@ -13,12 +13,12 @@ const CardData = [
     icon: Users,
     description: "Gestiona la información de tus clientes.",
   },
-  {
-    href: "/admin/mascotas",
-    label: "Mascotas",
-    icon: PawPrint,
-    description: "Visualiza y actualiza los datos de las mascotas registradas.",
-  },
+  // {
+  //   href: "/admin/mascotas",
+  //   label: "Mascotas",
+  //   icon: PawPrint,
+  //   description: "Visualiza y actualiza los datos de las mascotas registradas.",
+  // },
   {
     href: "/admin/ordenes",
     label: "Órdenes",
@@ -70,7 +70,7 @@ const Page = () => {
         </div>
 
         <Link
-          href="/admin/order"
+          href="/order"
           className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
         >
           <PlusCircle className="h-5 w-5" />
@@ -101,7 +101,7 @@ const Page = () => {
       </div>
 
       {/* Hero */}
-      {/* <div className="mt-16 rounded-3xl border border-neutral-200 bg-white p-10">
+      <div className="mt-16 rounded-3xl border border-neutral-200 bg-white p-10">
         <div className="flex flex-col items-center justify-center text-center">
           <Image
             src="/HuellaEternaLogo.png"
@@ -120,7 +120,7 @@ const Page = () => {
             todas tus solicitudes de una forma rápida y sencilla.
           </p>
         </div>
-      </div> */}
+      </div>
     </div>
   );
 };
